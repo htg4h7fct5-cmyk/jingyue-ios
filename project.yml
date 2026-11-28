@@ -1,0 +1,76 @@
+name: JingYue
+
+options:
+  bundleIdPrefix: com.jingyue
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+
+# 显式声明共享 scheme：xcodebuild -scheme 必须有它，否则云端构建会报找不到 scheme
+schemes:
+  JingYue:
+    build:
+      targets:
+        JingYue: all
+    run:
+      config: Release
+    archive:
+      config: Release
+
+targets:
+  JingYue:
+    type: application
+    platform: iOS
+    sources:
+      # 只收 Swift 与资源目录；web/ 单独以文件夹引用的形式加入，避免被拍平
+      - path: JingYue
+        excludes:
+          - "web"
+          - "web/**"
+          - "Info.plist"
+      - path: JingYue/web
+        type: folder
+    info:
+      path: JingYue/Info.plist
+      properties:
+        CFBundleDisplayName: 静阅
+        CFBundleName: 静阅
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UIStatusBarStyle: UIStatusBarStyleDefault
+        UIViewControllerBasedStatusBarAppearance: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default Configuration
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_NAME: JingYue
+        PRODUCT_BUNDLE_IDENTIFIER: com.jingyue.reader
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO

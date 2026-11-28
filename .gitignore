@@ -1,0 +1,9 @@
+# XcodeGen 在构建时生成，不入库
+JingYue.xcodeproj/
+build/
+out/
+DerivedData/
+*.ipa
+*.xcuserstate
+xcuserdata/
+.DS_Store

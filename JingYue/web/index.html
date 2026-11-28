@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#f6f2ea">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="静阅">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+<title>静阅 · 本地读书</title>
+</head>
+<body>
+
+<!-- ============ 书架 ============ -->
+<section id="view-library" class="view is-active">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">静阅</span>
+      <span class="brand-sub">本地书架</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="btn-lib-search" aria-label="搜索书架">
+        <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+      <button class="icon-btn solid" id="btn-import" aria-label="导入书籍">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="scroll-area" id="lib-scroll">
+    <div id="lib-search-bar" class="search-bar hidden">
+      <input id="lib-search-input" type="search" placeholder="搜索书名或作者" autocomplete="off" spellcheck="false">
+      <button id="lib-search-cancel" class="text-btn">取消</button>
+    </div>
+
+    <div id="copy-note" class="copy-note hidden">
+      <div class="cn-main">
+        <b>已复制到应用内</b>
+        原文件可以删了，不影响阅读
+      </div>
+      <button class="cn-x" id="copy-note-close" aria-label="关闭提示">×</button>
+    </div>
+
+    <div id="continue-wrap" class="continue-wrap hidden"></div>
+
+    <div class="lib-section-head">
+      <h2>全部书籍</h2>
+      <span id="lib-count" class="muted"></span>
+    </div>
+
+    <div id="book-grid" class="book-grid"></div>
+
+    <div id="empty-state" class="empty hidden">
+      <div class="empty-art">
+        <svg viewBox="0 0 120 96" width="132" height="106">
+          <rect x="14" y="20" width="44" height="58" rx="4" fill="none" stroke="currentColor" stroke-width="2" opacity=".28"/>
+          <rect x="62" y="20" width="44" height="58" rx="4" fill="none" stroke="currentColor" stroke-width="2" opacity=".28"/>
+          <path d="M60 22v54" stroke="currentColor" stroke-width="2" opacity=".16"/>
+          <path d="M26 36h22M26 46h22M26 56h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".2"/>
+        </svg>
+      </div>
+      <h3>书架还是空的</h3>
+      <p>点右上角 <b>＋</b> 批量导入电子书<br>支持从「文件」App、iCloud 云盘、百度网盘等处选取</p>
+      <button class="primary-btn" id="btn-import-empty">导入电子书</button>
+      <p class="tiny muted">支持 EPUB · TXT · PDF</p>
+    </div>
+
+    <footer class="lib-footer">
+      <p>所有书籍仅保存在本机，不上传、不联网、无广告</p>
+      <p class="tiny" id="storage-info"></p>
+    </footer>
+  </div>
+
+  <input type="file" id="file-input" multiple
+    accept=".epub,.txt,.pdf,.mobi,.azw3,.azw,.fb2,.cbz,.cbr,.docx,application/epub+zip,text/plain,application/pdf" hidden>
+  <input type="file" id="font-input" multiple
+    accept=".ttf,.otf,.woff,.woff2,.ttc,font/ttf,font/otf,font/woff,font/woff2" hidden>
+</section>
+
+<!-- ============ 阅读器 ============ -->
+<section id="view-reader" class="view">
+  <div id="reader-surface" class="reader-surface">
+    <div id="reader-content" class="reader-content"></div>
+  </div>
+
+  <div id="reader-loading" class="reader-loading hidden">
+    <div class="spinner"></div>
+    <span id="reader-loading-text">正在打开…</span>
+  </div>
+
+  <div id="reader-chrome" class="reader-chrome">
+    <header class="reader-top">
+      <button class="icon-btn" id="btn-back" aria-label="返回书架">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="reader-heading">
+        <div id="reader-book-title" class="reader-book-title"></div>
+        <div id="reader-chapter-title" class="reader-chapter-title"></div>
+      </div>
+      <button class="icon-btn" id="btn-add-bookmark" aria-label="添加书签">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path id="bm-path" d="M7 4h10a1 1 0 011 1v15l-6-4.2L6 20V5a1 1 0 011-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </button>
+    </header>
+
+    <footer class="reader-bottom">
+      <div class="progress-row">
+        <span class="percent" id="reader-percent">0%</span>
+        <input type="range" id="progress-slider" min="0" max="1000" value="0" step="1" aria-label="阅读进度">
+        <span class="pageinfo" id="reader-pageinfo"></span>
+      </div>
+      <div class="reader-tools">
+        <button class="tool" data-tool="toc">
+          <svg viewBox="0 0 24 24" width="19" height="19"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <span>目录</span>
+        </button>
+        <button class="tool" data-tool="bookmarks">
+          <svg viewBox="0 0 24 24" width="19" height="19"><path d="M7 4h10a1 1 0 011 1v15l-6-4.2L6 20V5a1 1 0 011-1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <span>书签</span>
+        </button>
+        <button class="tool" data-tool="search">
+          <svg viewBox="0 0 24 24" width="19" height="19"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <span>搜索</span>
+        </button>
+        <button class="tool" data-tool="theme">
+          <svg viewBox="0 0 24 24" width="19" height="19"><path d="M20 13.5A8 8 0 019.2 4.2 8.2 8.2 0 1020 13.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <span>主题</span>
+        </button>
+        <button class="tool" data-tool="settings">
+          <span class="aa">Aa</span>
+          <span>排版</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<!-- ============ 面板 / 提示 ============ -->
+<div id="sheet-mask" class="sheet-mask hidden"></div>
+<div id="sheet" class="sheet hidden" role="dialog" aria-modal="true">
+  <div class="sheet-grabber"></div>
+  <div id="sheet-body"></div>
+</div>
+
+<div id="import-toast" class="import-toast hidden">
+  <div class="import-line"><span id="import-text">正在导入…</span></div>
+  <div class="import-bar"><i id="import-bar-fill"></i></div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="js/zip.js"></script>
+<script src="vendor/pdf.min.js"></script>
+<script src="js/epub.js"></script>
+<script src="js/txt.js"></script>
+<script src="js/pdfreader.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
