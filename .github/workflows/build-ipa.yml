@@ -2,13 +2,11 @@ name: Build unsigned IPA
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ main, master ]
 
 jobs:
   build:
     name: Build JingYue.ipa
-    runs-on: macos-13
+    runs-on: macos-15
     timeout-minutes: 30
 
     steps:
